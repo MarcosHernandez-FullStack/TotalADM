@@ -1,5 +1,5 @@
 //*  %%INCLIB MBVP.PROD.SYMBOLS %%INCMEM GLOBALES
-//PMIPNOC1 JOB (EEMI,1),'MI',
+//PMIPDOA1 JOB (EEMI,1),'MI',
 //             CLASS=C,
 //             MSGCLASS=X,
 //             MSGLEVEL=(1,1),
@@ -8,18 +8,18 @@
 //         DD DSN=PEBP.ALTAMIRA.LOADLIB.RUTINAS,DISP=SHR
 //         DD DSN=CEE.SCEERUN,DISP=SHR
 //* ================================================================== *
-//*  DESCRIPCION : REPORTE PLANO (SEPARADOR |) DE NOTAS DE CARGO DEL   *
+//*  DESCRIPCION : REPORTE PLANO (SEPARADOR |) DE NOTAS DE ABONO DEL   *
 //*                DIA (T+0) OPERADAS POR BACKOFFICE, CON LA MISMA     *
 //*                DATA QUE LA PANTALLA "ADMINISTRACION DE REPORTES -  *
-//*                REPORTE DIARIO - NOTA DE CARGO". LA DATA SALE DE LA *
+//*                REPORTE DIARIO - NOTA DE ABONO". LA DATA SALE DE LA *
 //*                RUTINA CICS MI7CN430 (LLAMADA POR EXCI DESDE EL     *
 //*                PROGRAMA MI7BN430). DATASET DE SALIDA:              *
-//*                PEBP.MIFD.FIX.DX.CAAAMMDD (CA + ODATE EN AAMMDD)    *
+//*                PEBP.MIFD.FIX.DX.ABAAMMDD (AB + ODATE EN AAMMDD)    *
 //*--------------------------------------------------------------------*
 //*                                                                    *
 //*  SISTEMA     : MI                                                  *
 //*  TABLA       : MIDTOPE / MIDTAUT (VIA MI7CN430)                    *
-//*  JOB         : PMIPNOC1                                            *
+//*  JOB         : PMIPDOA1                                            *
 //*  PROCESO     : DIARIO. UNA CORRIDA POR DIA CON LA DATA DEL ODATE   *
 //*                (T+0). SE PUEDE RELANZAR: REGENERA EL ARCHIVO       *
 //*                COMPLETO DEL DIA                                    *
@@ -41,10 +41,11 @@
 //* %%SET %%MM = %%SUBSTR %%$ODATE 5 2
 //* %%SET %%DD = %%SUBSTR %%$ODATE 7 2
 //* %%SET %%FECHAD = %%AAAA-%%MM-%%DD
-//* CODOPE  = CODIGO DE OPERACION DE LA NOTA DE CARGO EN MIDTOPE
-//*           (016 INFERIDO DE MI7CN430: ES EL CODIGO QUE BUSCA EL
-//*           NUMERO DE AUTORIZACION EN MIDTAUT). CONFIRMAR CON MI
-//* %%SET %%CODOPE = 016
+//* CODOPE  = CODIGO DE OPERACION DE LA NOTA DE ABONO EN MIDTOPE.
+//*           MI7CN430 NO LO DICE (EL 016 ES EL DE CARGO). PONER EL
+//*           CODIGO REAL; MIENTRAS TENGA XXX EL PASO MIDOA020 TERMINA
+//*           CON RC 16 Y NO GENERA DATA
+//* %%SET %%CODOPE = XXX
 //* APPLID  = APPLID DE LA REGION CICS DONDE CORRE MI7CN430. AJUSTAR
 //* %%SET %%APPLID = CICSXXXX
 //* TRANSID = TRANSACCION ESPEJO (PROGRAMA DFHMIRS) CON PLAN DB2 DE
@@ -52,20 +53,20 @@
 //*           EL SITIO TIENE UNA PROPIA
 //* %%SET %%TRANSID = CSMI
 //*--------------------------------------------------------------------*
-//* PASO    : MIBOC010                                                 *
+//* PASO    : MIDOA010                                                 *
 //* PGM/UTIL: IDCAMS                                                   *
 //* OBJETIVO: BORRA LOS ARCHIVOS DEL DIA SI EXISTEN (PERMITE RELANZAR  *
 //*           O CORRER MAS DE UNA VEZ EL MISMO DIA). SI ALGUNO         *
 //*           NO EXISTE (RC 8) DEJA EL MAXCC EN 0                      *
 //*--------------------------------------------------------------------*
-//MIBOC010 EXEC PGM=IDCAMS
+//MIDOA010 EXEC PGM=IDCAMS
 //SYSPRINT DD SYSOUT=*
 //SYSIN    DD *
-  DELETE PEBP.MIFD.FIX.PMIPNOC1.MIDTOPE.D0%%ODATE NONVSAM PURGE
-  DELETE PEBP.MIFD.FIX.DX.CA%%ODATE NONVSAM PURGE
+  DELETE PEBP.MIFD.WKF.PMIPDOA1.MIDTOPE.D0%%ODATE NONVSAM PURGE
+  DELETE PEBP.MIFD.FIX.DX.AB%%ODATE NONVSAM PURGE
   IF MAXCC <= 8 THEN SET MAXCC = 0
 //*--------------------------------------------------------------------*
-//* PASO    : MIBOC020                                                 *
+//* PASO    : MIDOA020                                                 *
 //* PGM/UTIL: MI7BN430 (DRIVER EXCI DE LA RUTINA CICS MI7CN430)        *
 //* OBJETIVO: LLAMA A MI7CN430 UNA VEZ POR DIVISA (PEN Y USD), PAGINA  *
 //*           HASTA AGOTAR LOS DATOS Y GRABA UN ARCHIVO DE LONGITUD    *
@@ -82,7 +83,7 @@
 //*           RC: 0 OK, 4 AVISO EXCI, 8 ERROR DE LA RUTINA,            *
 //*           12 ERROR EXCI/CICS/ARCHIVO, 16 PARM INVALIDO             *
 //*--------------------------------------------------------------------*
-//MIBOC020 EXEC PGM=MI7BN430,COND=(4,LT),
+//MIDOA020 EXEC PGM=MI7BN430,COND=(4,LT),
 //             PARM='%%FECHAD,%%CODOPE,%%APPLID,%%TRANSID,PEN,USD'
 //STEPLIB  DD DSN=PEBP.ALTAMIRA.LOADLIB.BATCH,DISP=SHR
 //         DD DSN=CICSTS.CICS.SDFHEXCI,DISP=SHR
@@ -90,22 +91,22 @@
 //SYSPRINT DD SYSOUT=*
 //SYSOUT   DD SYSOUT=*
 //SYSUDUMP DD SYSOUT=*
-//SYSREC   DD DSN=PEBP.MIFD.FIX.PMIPNOC1.MIDTOPE.D0%%ODATE,
+//SYSREC   DD DSN=PEBP.MIFD.WKF.PMIPDOA1.MIDTOPE.D0%%ODATE,
 //            UNIT=3390,
 //            SPACE=(CYL,(5,5),RLSE),
 //            DCB=(RECFM=FB,LRECL=270,BLKSIZE=0,DSORG=PS),
 //            DISP=(NEW,CATLG,DELETE)
 //*--------------------------------------------------------------------*
-//* PASO    : MIBOC030                                                 *
+//* PASO    : MIDOA030                                                 *
 //* PGM/UTIL: ICEMAN                                                   *
 //* OBJETIVO: ORDENA POR FECHA Y HORA, TRADUCE ITF (S=SI, N=NO), ARMA  *
 //*           LA LINEA CON SEPARADOR | Y GRABA EL REPORTE CON CABECERA *
 //*           (LRECL 270). SIN DATOS GRABA SOLO LA CABECERA            *
 //*--------------------------------------------------------------------*
-//MIBOC030 EXEC PGM=ICEMAN,COND=(4,LT)
+//MIDOA030 EXEC PGM=ICEMAN,COND=(4,LT)
 //SYSOUT   DD SYSOUT=*
-//SORTIN   DD DSN=PEBP.MIFD.FIX.PMIPNOC1.MIDTOPE.D0%%ODATE,DISP=SHR
-//SORTOUT  DD DSN=PEBP.MIFD.FIX.DX.CA%%ODATE,
+//SORTIN   DD DSN=PEBP.MIFD.WKF.PMIPDOA1.MIDTOPE.D0%%ODATE,DISP=SHR
+//SORTOUT  DD DSN=PEBP.MIFD.FIX.DX.AB%%ODATE,
 //            DISP=(NEW,CATLG,DELETE),UNIT=3390,
 //            SPACE=(CYL,(5,5),RLSE),
 //            DCB=(RECFM=FB,LRECL=270,BLKSIZE=0,DSORG=PS)
