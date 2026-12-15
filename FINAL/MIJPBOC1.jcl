@@ -13,8 +13,8 @@
 //*                DATA QUE LA PANTALLA "ADMINISTRACION DE REPORTES -  *
 //*                REPORTE DIARIO - NOTA DE CARGO". LA DATA SALE DE LA *
 //*                RUTINA CICS MI7CN430 (LLAMADA POR EXCI DESDE EL     *
-//*                PROGRAMA MI7BN430). ARCHIVO DE ENTREGA:             *
-//*                Rep_BackOffice_Cargo                                *
+//*                PROGRAMA MI7BN430). DATASET DE SALIDA:              *
+//*                PEBP.MIFD.FIX.DX.CAAAMMDD (CA + ODATE EN AAMMDD)    *
 //*--------------------------------------------------------------------*
 //*                                                                    *
 //*  SISTEMA     : MI                                                  *
@@ -62,7 +62,7 @@
 //SYSPRINT DD SYSOUT=*
 //SYSIN    DD *
   DELETE PEBP.MIFD.FIX.MIJPBOC1.MIDTOPE.D0%%ODATE NONVSAM PURGE
-  DELETE PEBP.MIFD.FIX.DX.MIDTOPE.REPCARGO.D1%%ODATE NONVSAM PURGE
+  DELETE PEBP.MIFD.FIX.DX.CA%%ODATE NONVSAM PURGE
   IF MAXCC <= 8 THEN SET MAXCC = 0
 //*--------------------------------------------------------------------*
 //* PASO    : MIBOC020                                                 *
@@ -105,7 +105,7 @@
 //MIBOC030 EXEC PGM=ICEMAN,COND=(4,LT)
 //SYSOUT   DD SYSOUT=*
 //SORTIN   DD DSN=PEBP.MIFD.FIX.MIJPBOC1.MIDTOPE.D0%%ODATE,DISP=SHR
-//SORTOUT  DD DSN=PEBP.MIFD.FIX.DX.MIDTOPE.REPCARGO.D1%%ODATE,
+//SORTOUT  DD DSN=PEBP.MIFD.FIX.DX.CA%%ODATE,
 //            DISP=(NEW,CATLG,DELETE),UNIT=3390,
 //            SPACE=(CYL,(5,5),RLSE),
 //            DCB=(RECFM=FB,LRECL=270,BLKSIZE=0,DSORG=PS)
