@@ -1,3 +1,4 @@
+CBL CICS('EXCI')
       * ============================================================== *
       * NOMBRE PROGRAMA : MI7BN430                                     *
       * DESCRIPCION     : DRIVER BATCH (EXCI) DE LA RUTINA CICS        *
