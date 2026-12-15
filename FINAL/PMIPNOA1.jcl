@@ -1,5 +1,5 @@
 //*  %%INCLIB MBVP.PROD.SYMBOLS %%INCMEM GLOBALES
-//PMIPBOA1 JOB (EEMI,1),'MI',
+//PMIPNOA1 JOB (EEMI,1),'MI',
 //             CLASS=C,
 //             MSGCLASS=X,
 //             MSGLEVEL=(1,1),
@@ -19,7 +19,7 @@
 //*                                                                    *
 //*  SISTEMA     : MI                                                  *
 //*  TABLA       : MIDTOPE / MIDTAUT (VIA MI7CN430)                    *
-//*  JOB         : PMIPBOA1                                            *
+//*  JOB         : PMIPNOA1                                            *
 //*  PROCESO     : DIARIO. UNA CORRIDA POR DIA CON LA DATA DEL ODATE   *
 //*                (T+0). SE PUEDE RELANZAR: REGENERA EL ARCHIVO       *
 //*                COMPLETO DEL DIA                                    *
@@ -62,7 +62,7 @@
 //MIBOA010 EXEC PGM=IDCAMS
 //SYSPRINT DD SYSOUT=*
 //SYSIN    DD *
-  DELETE PEBP.MIFD.FIX.PMIPBOA1.MIDTOPE.D0%%ODATE NONVSAM PURGE
+  DELETE PEBP.MIFD.FIX.PMIPNOA1.MIDTOPE.D0%%ODATE NONVSAM PURGE
   DELETE PEBP.MIFD.FIX.DX.AB%%ODATE NONVSAM PURGE
   IF MAXCC <= 8 THEN SET MAXCC = 0
 //*--------------------------------------------------------------------*
@@ -91,7 +91,7 @@
 //SYSPRINT DD SYSOUT=*
 //SYSOUT   DD SYSOUT=*
 //SYSUDUMP DD SYSOUT=*
-//SYSREC   DD DSN=PEBP.MIFD.FIX.PMIPBOA1.MIDTOPE.D0%%ODATE,
+//SYSREC   DD DSN=PEBP.MIFD.FIX.PMIPNOA1.MIDTOPE.D0%%ODATE,
 //            UNIT=3390,
 //            SPACE=(CYL,(5,5),RLSE),
 //            DCB=(RECFM=FB,LRECL=270,BLKSIZE=0,DSORG=PS),
@@ -105,7 +105,7 @@
 //*--------------------------------------------------------------------*
 //MIBOA030 EXEC PGM=ICEMAN,COND=(4,LT)
 //SYSOUT   DD SYSOUT=*
-//SORTIN   DD DSN=PEBP.MIFD.FIX.PMIPBOA1.MIDTOPE.D0%%ODATE,DISP=SHR
+//SORTIN   DD DSN=PEBP.MIFD.FIX.PMIPNOA1.MIDTOPE.D0%%ODATE,DISP=SHR
 //SORTOUT  DD DSN=PEBP.MIFD.FIX.DX.AB%%ODATE,
 //            DISP=(NEW,CATLG,DELETE),UNIT=3390,
 //            SPACE=(CYL,(5,5),RLSE),
