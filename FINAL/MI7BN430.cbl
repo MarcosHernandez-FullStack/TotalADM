@@ -149,7 +149,7 @@ CBL CICS('EXCI')
            MOVE ZEROS                      TO RETURN-CODE
            MOVE SPACES                     TO WS-DIVISAS
            IF LK-PARM-LEN NOT > ZEROS
-              DISPLAY 'MI7BN430 - PARM VACIO'
+      *       DISPLAY 'MI7BN430 - PARM VACIO'
               PERFORM 9100-ERROR-PARM
            ELSE
               UNSTRING LK-PARM-DATA (1:LK-PARM-LEN)
@@ -166,8 +166,8 @@ CBL CICS('EXCI')
               IF WS-FS-SYSREC = '00'
                  SET ARCHIVO-ABIERTO       TO TRUE
               ELSE
-                 DISPLAY 'MI7BN430 - ERROR OPEN SYSREC FS='
-                         WS-FS-SYSREC
+      *          DISPLAY 'MI7BN430 - ERROR OPEN SYSREC FS='
+      *                  WS-FS-SYSREC
                  PERFORM 9300-ERROR-EXCI
               END-IF
            END-IF.
@@ -179,16 +179,16 @@ CBL CICS('EXCI')
               OR WS-FECHA (6:2) NOT NUMERIC
               OR WS-FECHA (8:1) NOT = '-'
               OR WS-FECHA (9:2) NOT NUMERIC
-              DISPLAY 'MI7BN430 - FECHA INVALIDA (AAAA-MM-DD): '
-                      WS-FECHA
+      *       DISPLAY 'MI7BN430 - FECHA INVALIDA (AAAA-MM-DD): '
+      *               WS-FECHA
               PERFORM 9100-ERROR-PARM
            END-IF
            IF WS-CODOPE NOT NUMERIC
-              DISPLAY 'MI7BN430 - CODOPE INVALIDO: ' WS-CODOPE
+      *       DISPLAY 'MI7BN430 - CODOPE INVALIDO: ' WS-CODOPE
               PERFORM 9100-ERROR-PARM
            END-IF
            IF WS-APPLID = SPACES
-              DISPLAY 'MI7BN430 - APPLID CICS NO INFORMADO'
+      *       DISPLAY 'MI7BN430 - APPLID CICS NO INFORMADO'
               PERFORM 9100-ERROR-PARM
            END-IF
            IF WS-TRANSID = SPACES
@@ -200,7 +200,7 @@ CBL CICS('EXCI')
               END-IF
            END-PERFORM
            IF WS-NUM-DIV = ZEROS
-              DISPLAY 'MI7BN430 - NO SE INFORMO NINGUNA DIVISA'
+      *       DISPLAY 'MI7BN430 - NO SE INFORMO NINGUNA DIVISA'
               PERFORM 9100-ERROR-PARM
            END-IF.
       *
@@ -218,17 +218,17 @@ CBL CICS('EXCI')
            MOVE WSC-N                      TO WS-PAGINAR
            MOVE SPACES                     TO WS-CLAVE-SGTE
            SET SEGUIR                      TO TRUE
-           PERFORM 2200-PROCESAR-PAGINA UNTIL NO-SEGUIR
-           DISPLAY 'MI7BN430 - FECHA ' WS-FECHA ' CODOPE ' WS-CODOPE
-                   ' DIVISA ' WS-DIVISA (WS-IDX)
-                   ' PAGINAS ' WS-PAGINAS ' REGISTROS ' WS-REG-DIV.
+           PERFORM 2200-PROCESAR-PAGINA UNTIL NO-SEGUIR.
+      *    DISPLAY 'MI7BN430 - FECHA ' WS-FECHA ' CODOPE ' WS-CODOPE
+      *            ' DIVISA ' WS-DIVISA (WS-IDX)
+      *            ' PAGINAS ' WS-PAGINAS ' REGISTROS ' WS-REG-DIV.
       *
       *----------------------*
        2200-PROCESAR-PAGINA.
       *----------------------*
            ADD 1                           TO WS-PAGINAS
            IF WS-PAGINAS > WSC-MAX-PAGINAS
-              DISPLAY 'MI7BN430 - SE SUPERO EL MAXIMO DE PAGINAS'
+      *       DISPLAY 'MI7BN430 - SE SUPERO EL MAXIMO DE PAGINAS'
               PERFORM 9200-ERROR-RUTINA
            ELSE
               PERFORM 2210-ARMAR-ENTRADA
@@ -244,11 +244,11 @@ CBL CICS('EXCI')
       *                   SIN DATOS (PRIMERA PAGINA) O FIN DE DATOS
                           SET NO-SEGUIR    TO TRUE
                      WHEN OTHER
-                          DISPLAY 'MI7BN430 - ERROR EN MI7CN430 RET='
-                                  N430-COD-RETORNO ' '
-                                  N430-COD-ERROR-DEV
-                          DISPLAY 'MI7BN430 - ' N430-VAR1-ERROR ' '
-                                  N430-VAR2-ERROR
+      *                   DISPLAY 'MI7BN430 - ERROR EN MI7CN430 RET='
+      *                           N430-COD-RETORNO ' '
+      *                           N430-COD-ERROR-DEV
+      *                   DISPLAY 'MI7BN430 - ' N430-VAR1-ERROR ' '
+      *                           N430-VAR2-ERROR
                           PERFORM 9200-ERROR-RUTINA
                  END-EVALUATE
               END-IF
@@ -286,17 +286,17 @@ CBL CICS('EXCI')
                WHEN 4
       *             EXCI: EL DPL TERMINO, FALLO EL CIERRE DEL PIPE
                     MOVE RC-RESP2          TO WS-RESP2-ED
-                    DISPLAY 'MI7BN430 - AVISO EXCI RESP=4 RESP2='
-                            WS-RESP2-ED
+      *             DISPLAY 'MI7BN430 - AVISO EXCI RESP=4 RESP2='
+      *                     WS-RESP2-ED
                     IF RETURN-CODE < 4
                        MOVE 4              TO RETURN-CODE
                     END-IF
                WHEN OTHER
                     MOVE RC-RESP           TO WS-RESP-ED
                     MOVE RC-RESP2          TO WS-RESP2-ED
-                    DISPLAY 'MI7BN430 - ERROR LINK MI7CN430 RESP='
-                            WS-RESP-ED ' RESP2=' WS-RESP2-ED
-                            ' ABCODE=' RC-ABCODE
+      *             DISPLAY 'MI7BN430 - ERROR LINK MI7CN430 RESP='
+      *                     WS-RESP-ED ' RESP2=' WS-RESP2-ED
+      *                     ' ABCODE=' RC-ABCODE
                     PERFORM 9300-ERROR-EXCI
            END-EVALUATE.
       *
@@ -330,8 +330,8 @@ CBL CICS('EXCI')
               IF WS-FS-SYSREC = '00'
                  ADD 1                     TO WS-REG-DIV WS-REG-TOT
               ELSE
-                 DISPLAY 'MI7BN430 - ERROR WRITE SYSREC FS='
-                         WS-FS-SYSREC
+      *          DISPLAY 'MI7BN430 - ERROR WRITE SYSREC FS='
+      *                  WS-FS-SYSREC
                  SET SIN-FILA              TO TRUE
                  PERFORM 9300-ERROR-EXCI
               END-IF
@@ -342,8 +342,8 @@ CBL CICS('EXCI')
       *--------------------------*
            IF N430-HAY-MAS = WSC-S
               IF N430-CLAVE-SGTE = WS-CLAVE-SGTE
-                 DISPLAY 'MI7BN430 - LA PAGINACION NO AVANZA, CLAVE='
-                         N430-CLAVE-SGTE
+      *          DISPLAY 'MI7BN430 - LA PAGINACION NO AVANZA, CLAVE='
+      *                  N430-CLAVE-SGTE
                  PERFORM 9200-ERROR-RUTINA
               ELSE
                  MOVE N430-CLAVE-SGTE      TO WS-CLAVE-SGTE
@@ -379,6 +379,6 @@ CBL CICS('EXCI')
       *-----------*
            IF ARCHIVO-ABIERTO
               CLOSE SYSREC
-           END-IF
-           DISPLAY 'MI7BN430 - TOTAL REGISTROS ' WS-REG-TOT
-                   ' RETURN-CODE ' RETURN-CODE.
+           END-IF.
+      *    DISPLAY 'MI7BN430 - TOTAL REGISTROS ' WS-REG-TOT
+      *            ' RETURN-CODE ' RETURN-CODE.
