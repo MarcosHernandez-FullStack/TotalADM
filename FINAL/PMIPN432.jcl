@@ -1,5 +1,5 @@
 //*  %%INCLIB MBVP.PROD.SYMBOLS %%INCMEM GLOBALES
-//PMIPDOC1 JOB (EEMI,1),'MI',
+//PMIPN432 JOB (EEMI,1),'MI',
 //             CLASS=C,
 //             MSGCLASS=X,
 //             MSGLEVEL=(1,1),
@@ -19,7 +19,7 @@
 //*                                                                    *
 //*  SISTEMA     : MI                                                  *
 //*  TABLA       : MIDTOPE / MIDTAUT (VIA MI7CN430)                    *
-//*  JOB         : PMIPDOC1                                            *
+//*  JOB         : PMIPN432                                            *
 //*  PROCESO     : DIARIO. UNA CORRIDA POR DIA CON LA DATA DEL ODATE   *
 //*                (T+0). SE PUEDE RELANZAR: REGENERA EL ARCHIVO       *
 //*                COMPLETO DEL DIA                                    *
@@ -52,20 +52,20 @@
 //*           EL SITIO TIENE UNA PROPIA
 //* %%SET %%TRANSID = CSMI
 //*--------------------------------------------------------------------*
-//* PASO    : MIDOC130                                                 *
+//* PASO    : MIN43230                                                 *
 //* PGM/UTIL: IDCAMS                                                   *
 //* OBJETIVO: BORRA LOS ARCHIVOS DEL DIA SI EXISTEN (PERMITE RELANZAR  *
 //*           O CORRER MAS DE UNA VEZ EL MISMO DIA). SI ALGUNO         *
 //*           NO EXISTE (RC 8) DEJA EL MAXCC EN 0                      *
 //*--------------------------------------------------------------------*
-//MIDOC130 EXEC PGM=IDCAMS
+//MIN43230 EXEC PGM=IDCAMS
 //SYSPRINT DD SYSOUT=*
 //SYSIN    DD *
-  DELETE PEBP.MIFD.WKF.PMIPDOC1.MIDTOPE.D0%%ODATE NONVSAM PURGE
+  DELETE PEBP.MIFD.WKF.PMIPN432.MIDTOPE.D0%%ODATE NONVSAM PURGE
   DELETE PEBP.MIFD.FIX.DX.CA%%ODATE NONVSAM PURGE
   IF MAXCC <= 8 THEN SET MAXCC = 0
 //*--------------------------------------------------------------------*
-//* PASO    : MIDOC120                                                 *
+//* PASO    : MIN43220                                                 *
 //* PGM/UTIL: MI7BN430 (DRIVER EXCI DE LA RUTINA CICS MI7CN430)        *
 //* OBJETIVO: LLAMA A MI7CN430 UNA VEZ POR DIVISA (PEN Y USD), PAGINA  *
 //*           HASTA AGOTAR LOS DATOS Y GRABA UN ARCHIVO DE LONGITUD    *
@@ -82,7 +82,7 @@
 //*           RC: 0 OK, 4 AVISO EXCI, 8 ERROR DE LA RUTINA,            *
 //*           12 ERROR EXCI/CICS/ARCHIVO, 16 PARM INVALIDO             *
 //*--------------------------------------------------------------------*
-//MIDOC120 EXEC PGM=MI7BN430,COND=(4,LT),
+//MIN43220 EXEC PGM=MI7BN430,COND=(4,LT),
 //             PARM='%%FECHAD,%%CODOPE,%%APPLID,%%TRANSID,PEN,USD'
 //STEPLIB  DD DSN=PEBP.ALTAMIRA.LOADLIB.BATCH,DISP=SHR
 //         DD DSN=CICSTS.CICS.SDFHEXCI,DISP=SHR
@@ -90,21 +90,21 @@
 //SYSPRINT DD SYSOUT=*
 //SYSOUT   DD SYSOUT=*
 //SYSUDUMP DD SYSOUT=*
-//SYSREC   DD DSN=PEBP.MIFD.WKF.PMIPDOC1.MIDTOPE.D0%%ODATE,
+//SYSREC   DD DSN=PEBP.MIFD.WKF.PMIPN432.MIDTOPE.D0%%ODATE,
 //            UNIT=3390,
 //            SPACE=(CYL,(5,5),RLSE),
 //            DCB=(RECFM=FB,LRECL=270,BLKSIZE=0,DSORG=PS),
 //            DISP=(NEW,CATLG,DELETE)
 //*--------------------------------------------------------------------*
-//* PASO    : MIDOC110                                                 *
+//* PASO    : MIN43210                                                 *
 //* PGM/UTIL: ICEMAN                                                   *
 //* OBJETIVO: ORDENA POR FECHA Y HORA, TRADUCE ITF (S=SI, N=NO), ARMA  *
 //*           LA LINEA CON SEPARADOR | Y GRABA EL REPORTE CON CABECERA *
 //*           (LRECL 270). SIN DATOS GRABA SOLO LA CABECERA            *
 //*--------------------------------------------------------------------*
-//MIDOC110 EXEC PGM=ICEMAN,COND=(4,LT)
+//MIN43210 EXEC PGM=ICEMAN,COND=(4,LT)
 //SYSOUT   DD SYSOUT=*
-//SORTIN   DD DSN=PEBP.MIFD.WKF.PMIPDOC1.MIDTOPE.D0%%ODATE,DISP=SHR
+//SORTIN   DD DSN=PEBP.MIFD.WKF.PMIPN432.MIDTOPE.D0%%ODATE,DISP=SHR
 //SORTOUT  DD DSN=PEBP.MIFD.FIX.DX.CA%%ODATE,
 //            DISP=(NEW,CATLG,DELETE),UNIT=3390,
 //            SPACE=(CYL,(5,5),RLSE),
